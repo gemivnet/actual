@@ -58,6 +58,7 @@ import { SheetNameProvider } from '#hooks/useSheetName';
 import { useSheetValue } from '#hooks/useSheetValue';
 import { useSpreadsheet } from '#hooks/useSpreadsheet';
 import { useSyncedPref } from '#hooks/useSyncedPref';
+import { useTrackingSpendingOnly } from '#hooks/useTrackingSpendingOnly';
 import { useTransactions } from '#hooks/useTransactions';
 import { useUndo } from '#hooks/useUndo';
 import { collapseModals, pushModal } from '#modals/modalsSlice';
@@ -604,6 +605,9 @@ export function BudgetPage() {
 function Banners({ month, onBudgetAction }) {
   const { t } = useTranslation();
   const [budgetType = 'envelope'] = useSyncedPref('budgetType');
+  // With nothing budgeted, every category with spending would read as
+  // overspent.
+  const spendingOnly = useTrackingSpendingOnly();
 
   return (
     <GridList
@@ -611,11 +615,13 @@ function Banners({ month, onBudgetAction }) {
       style={{ backgroundColor: theme.mobilePageBackground }}
     >
       <UncategorizedTransactionsBanner />
-      <OverspendingBanner
-        month={month}
-        onBudgetAction={onBudgetAction}
-        budgetType={budgetType}
-      />
+      {!spendingOnly && (
+        <OverspendingBanner
+          month={month}
+          onBudgetAction={onBudgetAction}
+          budgetType={budgetType}
+        />
+      )}
       {budgetType === 'envelope' && (
         <OverbudgetedBanner month={month} onBudgetAction={onBudgetAction} />
       )}

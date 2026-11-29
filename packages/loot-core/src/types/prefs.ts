@@ -20,6 +20,8 @@ export type FeatureFlag =
 export type SyncedPrefs = Partial<
   Record<
     | 'budgetType'
+    // 'true' hides budgeted amounts and balances when budgetType is 'tracking'
+    | 'trackingSpendingOnly'
     | 'upcomingScheduledTransactionLength'
     | 'firstDayOfWeekIdx'
     | 'dateFormat'
